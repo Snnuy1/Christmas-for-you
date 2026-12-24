@@ -1,0 +1,77 @@
+{
+  "version": "7.0.0",
+  "project": "Xmas 2026 – Phase 4 Christmas Night Interactive World",
+  "artDirection": "OMORI-Inspired Hand-Drawn 2D Top-Down Christmas Night World",
+  "worldSpace": { "width": 2200, "height": 1480 },
+  "zeroPrimitivePlaceholders": true,
+  "terrainAndPaths": {
+    "nightSnowGround": "assets/world/snow_ground_night.jpg",
+    "nightCobblestoneTile": "assets/world/cobble_path_night.jpg",
+    "neighborhoodMapParchment": "assets/world/map_parchment.jpg"
+  },
+  "modularLightingSystem": {
+    "lampBodyOff": "assets/world/props/lamp_body_off.png",
+    "lampBulbOn": "assets/world/props/lamp_bulb_on.png",
+    "totalUnifiedLamps": 13,
+    "streetLamps": 10,
+    "interactiveBraveryYardLamps": 3,
+    "supportsIndependentBodyLightToggle": true,
+    "supportsAsyncFlickerAndOnOffTransition": true
+  },
+  "fourSoulHouses": [
+    {
+      "id": "kindness",
+      "soulTrait": "Kindness (Green Soul)",
+      "bodyAsset": "assets/world/houses/house_kindness_body.png",
+      "hingedDoorAsset": "assets/world/houses/door_kindness.png",
+      "interiorScene": "assets/world/interiors/interior_kindness.jpg",
+      "interactionType": "Hospitality / Help warm winter teapot + Direct landmark directions"
+    },
+    {
+      "id": "bravery",
+      "soulTrait": "Bravery (Orange Soul)",
+      "bodyAsset": "assets/world/houses/house_bravery_body.png",
+      "hingedDoorAsset": "assets/world/houses/door_bravery.png",
+      "interiorScene": "assets/world/interiors/interior_bravery.jpg",
+      "interactionType": "Courage / Step into snowy yard and ignite 3 unlit modular street lamps"
+    },
+    {
+      "id": "patience",
+      "soulTrait": "Patience (Cyan Soul)",
+      "bodyAsset": "assets/world/houses/house_patience_body.png",
+      "hingedDoorAsset": "assets/world/houses/door_patience.png",
+      "interiorScene": "Modular OMORI Clockmaker Study (swinging pendulum clock + window + desk)",
+      "interactionType": "Calm environmental observation of 3 details inside empty home"
+    },
+    {
+      "id": "perseverance",
+      "soulTrait": "Perseverance (Purple Soul — Optional)",
+      "bodyAsset": "assets/world/houses/house_perseverance_body.png",
+      "hingedDoorAsset": "assets/world/houses/door_perseverance.png",
+      "interiorScene": "Modular OMORI Librarian Study (fireplace + bookshelf + winter journals)",
+      "interactionType": "Optional narrative deduction + unlocks hinged East shortcut wooden fence gate"
+    }
+  ],
+  "modularChristmasGate": {
+    "pillarLeft": "assets/world/gate/gate_pillar_left.png",
+    "pillarRight": "assets/world/gate/gate_pillar_right.png",
+    "archTop": "assets/world/gate/gate_arch_top.png",
+    "leafLeft": "assets/world/gate/gate_leaf_left.png",
+    "leafRight": "assets/world/gate/gate_leaf_right.png",
+    "lockCrest": "assets/world/gate/gate_lock_crest.png",
+    "states": ["closed", "unlocking", "opening", "open", "entering"],
+    "physicalWalkThroughRequired": true
+  },
+  "outdoorProps": [
+    "assets/world/props/grand_tree.png",
+    "assets/world/props/pine_tree.png",
+    "assets/world/props/fence_segment.png",
+    "assets/world/props/fence_gate.png",
+    "assets/world/props/snow_bush.png",
+    "assets/world/props/snow_logs.png",
+    "assets/garden/garden_bench.png",
+    "assets/world/props/snowman.png",
+    "assets/world/props/signpost.png",
+    "assets/world/props/mailbox.png"
+  ]
+}
