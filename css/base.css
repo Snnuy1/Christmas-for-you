@@ -1,0 +1,452 @@
+/* =========================================================================
+   BASE.CSS – Hand-Drawn OMORI-Inspired Storybook Art System
+   Warm Paper Grain, Watercolor Palette, Organic Ink Borders & Animations
+   ========================================================================= */
+
+:root {
+  /* Core Hand-Drawn Paper & Ink Palette */
+  --paper-cream: #fdf8ef;
+  --paper-warm: #f6ecd9;
+  --paper-aged: #eadbc2;
+  --paper-tint: #fffdf8;
+
+  /* Charcoal-Sepia Hand-Inked Outlines */
+  --ink-dark: #2c1e24;
+  --ink-soft: #4e3b42;
+  --ink-muted: #725c62;
+
+  /* Watercolor Accents */
+  --crimson: #c4454f;
+  --crimson-deep: #9c2e38;
+  --crimson-soft: #f5d8da;
+  --pine: #35634e;
+  --pine-deep: #234737;
+  --pine-soft: #dcebe3;
+  --gold: #d69836;
+  --gold-bright: #f5cc72;
+  --gold-soft: #fcf0d2;
+  --lavender: #b8a3d8;
+  --lavender-soft: #f0eaf8;
+  --night-navy: #16213b;
+  --night-indigo: #24365c;
+  --ice-blue: #9ec5e8;
+
+  /* Shadows (Soft Ambient, Paper-Layered) */
+  --shadow-card: 0 14px 36px rgba(34, 20, 26, 0.24), 0 3px 0 rgba(44, 30, 36, 0.14);
+  --shadow-soft: 0 6px 18px rgba(34, 20, 26, 0.14);
+  --shadow-btn: 0 3px 0 rgba(44, 30, 36, 0.28);
+
+  /* Hand-Drawn Typography (100% Vietnamese Diacritic Safe) */
+  --font-hand: 'Mali', cursive, sans-serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Lora', Georgia, serif;
+
+  /* Organic Sketch Border Radius */
+  --radius-sketch: 16px 20px 18px 15px / 15px 17px 19px 16px;
+  --radius-btn: 12px 15px 13px 14px / 14px 12px 15px 13px;
+  --radius-pill: 24px 20px 26px 22px / 20px 24px 22px 26px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--ink-dark);
+  background-color: #1f1722;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==================== DISTINCT SCENE BACKGROUNDS ==================== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 0.6s ease, filter 0.6s ease;
+  background-image: url('../assets/img/bg-landing.jpg');
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 245, 228, 0.08), rgba(28, 18, 28, 0.42));
+}
+
+body[data-scene="landing"]::before {
+  background-image: url('../assets/img/bg-landing.jpg');
+}
+body[data-scene="landing"]::after {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 236, 209, 0.14), rgba(46, 27, 36, 0.45));
+}
+
+body[data-scene="puzzle1"]::before {
+  background-image: url('../assets/img/bg-puzzle1.jpg');
+}
+body[data-scene="puzzle1"]::after {
+  background: radial-gradient(circle at 50% 38%, rgba(44, 34, 68, 0.25), rgba(22, 18, 38, 0.62));
+}
+
+body[data-scene="room"]::before {
+  background-image: url('../assets/room/environment/room_shell_front.jpg');
+  filter: blur(12px) brightness(0.45) saturate(0.9);
+  transform: scale(1.06);
+}
+body[data-scene="room"]::after {
+  background: radial-gradient(circle at 50% 45%, rgba(46, 26, 22, 0.28), rgba(20, 12, 16, 0.72));
+}
+
+body[data-scene="final"]::before {
+  background-image: url('../assets/img/bg-final.jpg');
+}
+body[data-scene="final"]::after {
+  background: radial-gradient(circle at 50% 35%, rgba(25, 42, 78, 0.18), rgba(10, 16, 32, 0.52));
+}
+
+body[data-scene="cutscene"]::before {
+  background-image: none;
+  background-color: #000000;
+  transform: none !important;
+}
+body[data-scene="cutscene"]::after {
+  background: none;
+}
+body[data-scene="cutscene"] #ambient-light-veil,
+body[data-scene="cutscene"] #snowCanvas {
+  display: none;
+}
+
+/* ==================== NATURAL SNOW & DUST MOTES CANVAS ==================== */
+#snowCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Hidden-but-active YouTube BGM wrapper (autoplay safe) */
+#yt-bgm-wrapper {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  bottom: 0;
+  left: 0;
+  opacity: 0.001;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
+
+/* ==================== UTILITY & ICONS ==================== */
+.hidden { display: none !important; }
+
+.sketch-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.screen {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  animation: sceneFadeIn 0.5s ease;
+}
+
+@keyframes sceneFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0px) rotate(-0.5deg); }
+  50% { transform: translateY(-5px) rotate(0.6deg); }
+}
+
+@keyframes charBreathe {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-3px) scale(1.012); }
+}
+
+/* ==================== SKETCHBOOK PAPER PANEL ==================== */
+.sketch-panel {
+  position: relative;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.65), transparent 55%),
+    radial-gradient(circle at 85% 85%, rgba(234, 219, 194, 0.5), transparent 55%),
+    var(--paper-cream);
+  border: 2.5px solid var(--ink-dark);
+  border-radius: var(--radius-sketch);
+  box-shadow: var(--shadow-card);
+  color: var(--ink-dark);
+}
+
+/* Delicate inner sketchbook ink frame */
+.sketch-panel::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed rgba(114, 92, 98, 0.28);
+  border-radius: 12px 16px 14px 11px / 11px 13px 15px 12px;
+  pointer-events: none;
+}
+
+/* Washi Tape Decorative Accent */
+.washi-tape {
+  position: absolute;
+  width: 78px;
+  height: 22px;
+  background: rgba(214, 152, 54, 0.36);
+  border-left: 1.5px dashed rgba(44, 30, 36, 0.22);
+  border-right: 1.5px dashed rgba(44, 30, 36, 0.22);
+  pointer-events: none;
+  z-index: 4;
+}
+.washi-tape.top-left {
+  top: -10px;
+  left: 22px;
+  transform: rotate(-8deg);
+  background: rgba(196, 69, 79, 0.26);
+}
+.washi-tape.top-right {
+  top: -10px;
+  right: 22px;
+  transform: rotate(7deg);
+  background: rgba(53, 99, 78, 0.25);
+}
+
+/* ==================== HAND-DRAWN BUTTONS ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  font-family: var(--font-hand);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  border: 2.5px solid var(--ink-dark);
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  background: var(--paper-tint);
+  color: var(--ink-dark);
+  box-shadow: var(--shadow-btn);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, background-color 0.2s ease;
+  text-decoration: none;
+  user-select: none;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px) rotate(-0.4deg);
+  box-shadow: 0 5px 12px rgba(44, 30, 36, 0.2), 0 4px 0 rgba(44, 30, 36, 0.28);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(44, 30, 36, 0.3);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #d1545e 0%, var(--crimson) 100%);
+  color: #fffdf8;
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #dc5e68 0%, #b53a44 100%);
+}
+
+.btn-pine {
+  background: linear-gradient(180deg, #437860 0%, var(--pine) 100%);
+  color: #fffdf8;
+}
+.btn-pine:hover:not(:disabled) {
+  background: linear-gradient(180deg, #4d866c 0%, #2c5744 100%);
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #f3cb74 0%, #dfa442 100%);
+  color: var(--ink-dark);
+}
+.btn-gold:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fad686 0%, #e5ad4d 100%);
+}
+
+.btn-outline {
+  background: var(--paper-tint);
+  color: var(--ink-dark);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--paper-warm);
+}
+
+.btn-ghost {
+  background: rgba(253, 248, 239, 0.16);
+  color: #fffdf8;
+  border-color: rgba(255, 253, 248, 0.65);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(253, 248, 239, 0.28);
+}
+
+.btn-sm {
+  padding: 7px 14px;
+  font-size: 14px;
+  border-width: 2px;
+}
+
+/* ==================== FORM INPUTS ==================== */
+.text-input {
+  width: 100%;
+  padding: 12px 15px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--ink-dark);
+  background: var(--paper-tint);
+  border: 2px solid var(--ink-dark);
+  border-radius: 11px 14px 12px 13px / 13px 11px 14px 12px;
+  box-shadow: inset 0 2px 5px rgba(44, 30, 36, 0.08);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.text-input:focus {
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 3px rgba(196, 69, 79, 0.16), inset 0 2px 5px rgba(44, 30, 36, 0.06);
+}
+
+.input-error {
+  min-height: 20px;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--crimson-deep);
+}
+
+/* ==================== CORNER FLOATING BUTTONS ==================== */
+.admin-corner-btn,
+.sound-corner-btn {
+  position: fixed;
+  top: 16px;
+  z-index: 120;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  font-family: var(--font-hand);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-dark);
+  background: rgba(253, 248, 239, 0.92);
+  border: 2px solid var(--ink-dark);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 14px rgba(24, 15, 22, 0.22);
+  cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.2s ease;
+}
+.admin-corner-btn { right: 16px; }
+.sound-corner-btn { left: 16px; }
+.sound-corner-btn.active-toggle {
+  background: var(--pine-soft);
+  border-color: var(--pine-deep);
+  color: var(--pine-deep);
+}
+.admin-corner-btn:hover,
+.sound-corner-btn:hover {
+  transform: translateY(-2px);
+  background: var(--paper-tint);
+}
+
+/* ==================== HAND-DRAWN TOAST NOTIFICATIONS ==================== */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+  width: min(92vw, 480px);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  background: var(--paper-cream);
+  color: var(--ink-dark);
+  border: 2px solid var(--ink-dark);
+  border-radius: var(--radius-btn);
+  box-shadow: 0 8px 24px rgba(24, 15, 22, 0.28);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toast.error {
+  background: var(--crimson-soft);
+  border-color: var(--crimson-deep);
+  color: var(--crimson-deep);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==================== CHARACTER PORTRAIT FRAME (REUSABLE) ==================== */
+.char-portrait-frame {
+  position: relative;
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 14px 18px 15px 16px / 16px 14px 18px 15px;
+  background: var(--paper-tint);
+  padding: 5px;
+  box-shadow: 0 8px 20px rgba(34, 20, 26, 0.22);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.char-portrait-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  animation: charBreathe 4.2s ease-in-out infinite;
+}
+
+@media (max-width: 640px) {
+  .screen { padding: 16px 10px; }
+  .btn { padding: 10px 16px; font-size: 15px; }
+  .admin-corner-btn, .sound-corner-btn { top: 10px; padding: 6px 11px; font-size: 13px; }
+  .admin-corner-btn { right: 10px; }
+  .sound-corner-btn { left: 10px; }
+}

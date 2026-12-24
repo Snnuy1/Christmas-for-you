@@ -1,0 +1,600 @@
+/* =========================================================================
+   ANIMATIONS.CSS – Advanced 2D Hand-Drawn Storybook Animation System
+   Character States, Parallax Depth, Cinematic Transitions, Room Life,
+   Memory Collection Flight, Final Gift Opening & Reduced-Motion Support
+   ========================================================================= */
+
+:root {
+  --px: 0px;
+  --py: 0px;
+}
+
+/* ==================== 1. PARALLAX & AMBIENT LIGHT LAYERS ==================== */
+body::before {
+  transform: translate3d(calc(var(--px) * -0.9), calc(var(--py) * -0.9), 0) scale(1.06);
+  will-change: transform;
+}
+
+body[data-scene="room"]::before {
+  transform: translate3d(calc(var(--px) * -0.6), calc(var(--py) * -0.6), 0) scale(1.09);
+}
+
+/* Warm Atmospheric Light Shafts Overlay */
+#ambient-light-veil {
+  position: fixed;
+  inset: -6%;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 224, 152, 0.14), transparent 52%),
+    radial-gradient(ellipse at 78% 80%, rgba(212, 168, 226, 0.1), transparent 48%);
+  transform: translate3d(calc(var(--px) * 0.65), calc(var(--py) * 0.65), 0);
+  animation: lightShaftDrift 11s ease-in-out infinite alternate;
+}
+
+@keyframes lightShaftDrift {
+  0% { opacity: 0.65; }
+  50% { opacity: 0.95; }
+  100% { opacity: 0.72; }
+}
+
+/* Subtle Foreground Counter-Parallax on Hero Panels */
+.landing-card {
+  transform: translate3d(calc(var(--px) * 0.35), calc(var(--py) * 0.35), 0);
+  transition: transform 0.12s ease-out;
+}
+
+/* ==================== 2. CHARACTER LIVING ANIMATION STATES ==================== */
+.char-stage {
+  position: relative;
+  overflow: visible;
+}
+
+.char-stage img {
+  transform-origin: 50% 82%;
+  will-change: transform;
+  transition: filter 0.25s ease;
+}
+
+/* Idle: natural organic breathing + subtle head sway */
+.char-stage.char-state-idle img {
+  animation: charIdleLife 4.4s ease-in-out infinite;
+}
+
+@keyframes charIdleLife {
+  0%   { transform: translateY(0px) scaleX(1) scaleY(1) rotate(0deg); }
+  25%  { transform: translateY(-2.5px) scaleX(0.994) scaleY(1.012) rotate(0.45deg); }
+  50%  { transform: translateY(-1px) scaleX(1.005) scaleY(0.996) rotate(-0.35deg); }
+  75%  { transform: translateY(-3px) scaleX(0.996) scaleY(1.01) rotate(0.3deg); }
+  100% { transform: translateY(0px) scaleX(1) scaleY(1) rotate(0deg); }
+}
+
+/* Talking: lively rhythmic cadence synced with typewriter */
+.char-stage.char-state-talk img {
+  animation: charTalkCadence 0.42s ease-in-out infinite;
+}
+
+@keyframes charTalkCadence {
+  0%, 100% { transform: translateY(0px) scaleY(1) rotate(0deg); }
+  45%      { transform: translateY(-3px) scaleX(0.988) scaleY(1.018) rotate(-0.8deg); }
+  75%      { transform: translateY(0.5px) scaleX(1.01) scaleY(0.99) rotate(0.5deg); }
+}
+
+/* Entrance: natural storybook slide-and-settle */
+.char-stage.char-enter {
+  animation: charEntrance 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes charEntrance {
+  0%   { opacity: 0; transform: translateY(18px) scale(0.92) rotate(-3deg); }
+  65%  { opacity: 1; transform: translateY(-4px) scale(1.02) rotate(0.8deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(-1.2deg); }
+}
+
+/* Reaction: Joyful Squash & Stretch Hop */
+.char-stage.char-react-happy img {
+  animation: charReactHappy 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes charReactHappy {
+  0%   { transform: scaleX(1) scaleY(1) translateY(0); }
+  18%  { transform: scaleX(1.07) scaleY(0.92) translateY(3px); }
+  48%  { transform: scaleX(0.95) scaleY(1.07) translateY(-10px) rotate(-2deg); }
+  74%  { transform: scaleX(1.03) scaleY(0.97) translateY(1px) rotate(1deg); }
+  100% { transform: scaleX(1) scaleY(1) translateY(0) rotate(0deg); }
+}
+
+/* Reaction: Curious Head Tilt */
+.char-stage.char-react-curious img {
+  animation: charReactCurious 0.6s ease-in-out;
+}
+
+@keyframes charReactCurious {
+  0%   { transform: rotate(0deg) scale(1); }
+  35%  { transform: rotate(-4.5deg) translateY(-3px) scale(1.03); }
+  70%  { transform: rotate(2deg) translateY(-1px) scale(1.01); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+/* Reaction: Gentle Empathetic Shake (wrong answer) */
+.char-stage.char-react-wrong img {
+  animation: charReactWrong 0.52s ease-in-out;
+}
+
+@keyframes charReactWrong {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20%      { transform: translateX(-5px) rotate(-2.5deg); }
+  45%      { transform: translateX(5px) rotate(2.5deg); }
+  70%      { transform: translateX(-3px) rotate(-1.2deg); }
+}
+
+/* Floating Hand-Drawn Reaction Doodle (heart / sparkle / note / ?) */
+.char-doodle {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  z-index: 15;
+  padding: 4px 8px;
+  background: var(--paper-cream);
+  border: 2px solid var(--ink-dark);
+  border-radius: 999px;
+  font-family: var(--font-hand);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--crimson);
+  box-shadow: 0 4px 10px rgba(44, 30, 36, 0.24);
+  pointer-events: none;
+  animation: doodlePop 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes doodlePop {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.4) rotate(-14deg); }
+  22%  { opacity: 1; transform: translateY(-6px) scale(1.12) rotate(6deg); }
+  42%  { opacity: 1; transform: translateY(-4px) scale(1) rotate(-3deg); }
+  80%  { opacity: 1; transform: translateY(-10px) scale(1) rotate(2deg); }
+  100% { opacity: 0; transform: translateY(-20px) scale(0.85) rotate(8deg); }
+}
+
+/* Subtle OMORI-inspired Hand-Drawn Paper Wobble on Decorative Borders */
+.festive-ribbon,
+.washi-tape {
+  animation: sketchWobble 1.4s steps(3, end) infinite;
+}
+
+@keyframes sketchWobble {
+  0%   { transform: rotate(-0.6deg) translate(0px, 0px); }
+  33%  { transform: rotate(0.5deg) translate(0.4px, -0.3px); }
+  66%  { transform: rotate(-0.3deg) translate(-0.4px, 0.3px); }
+  100% { transform: rotate(-0.6deg) translate(0px, 0px); }
+}
+
+.washi-tape.top-left {
+  animation: washiWobbleLeft 2.4s steps(3, end) infinite;
+}
+.washi-tape.top-right {
+  animation: washiWobbleRight 2.4s steps(3, end) infinite;
+}
+@keyframes washiWobbleLeft {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(-7.2deg); }
+}
+@keyframes washiWobbleRight {
+  0%, 100% { transform: rotate(7deg); }
+  50% { transform: rotate(7.8deg); }
+}
+
+/* ==================== 3. CINEMATIC SCENE TRANSITION CURTAIN ==================== */
+#scene-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 820;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: radial-gradient(circle at 50% 45%, #2a1e2e 0%, #110c16 100%);
+  opacity: 0;
+  clip-path: circle(0% at 50% 50%);
+  transition: opacity 0.42s ease, clip-path 0.56s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+#scene-transition-overlay.active {
+  pointer-events: all;
+  opacity: 1;
+  clip-path: circle(150% at 50% 50%);
+}
+
+#scene-transition-overlay.warm-gold {
+  background: radial-gradient(circle at 50% 48%, #fff6dc 0%, #f3cb74 42%, #3a232a 100%);
+}
+
+.transition-crest {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper-cream);
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 50%;
+  box-shadow: 0 0 28px rgba(245, 204, 114, 0.5);
+  animation: crestSpin 2.6s ease-in-out infinite;
+}
+
+.transition-caption {
+  font-family: var(--font-hand);
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff6e5;
+  letter-spacing: 0.6px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes crestSpin {
+  0%, 100% { transform: scale(1) rotate(-6deg); }
+  50% { transform: scale(1.08) rotate(6deg); }
+}
+
+/* ==================== 4. CHRISTMAS ROOM LIVING WORLD & CAMERA REVEAL ==================== */
+.room-viewport.room-camera-reveal #room-bg-img,
+.room-viewport.room-camera-reveal #christmasRoomSvg {
+  animation: roomCameraReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes roomCameraReveal {
+  0%   { transform: scale(1.1) translate(-1.5%, -1.2%); filter: brightness(0.75); }
+  100% { transform: scale(1) translate(0, 0); filter: brightness(1); }
+}
+
+/* Room Parallax Micro-Depth on Background vs Ambient FX */
+.room-viewport #room-bg-img,
+.room-viewport #christmasRoomSvg {
+  transform-origin: center center;
+  transition: transform 0.25s ease-out;
+}
+
+/* Animated Fireplace Flame Tongues & Rising Embers inside SVG */
+.fire-tongue-a {
+  transform-origin: 585px 625px;
+  animation: flameDanceA 1.15s ease-in-out infinite alternate;
+}
+.fire-tongue-b {
+  transform-origin: 585px 625px;
+  animation: flameDanceB 0.88s ease-in-out infinite alternate;
+}
+@keyframes flameDanceA {
+  0%   { transform: scaleY(0.92) scaleX(1.03) skewX(-2deg); opacity: 0.72; }
+  100% { transform: scaleY(1.08) scaleX(0.95) skewX(3deg); opacity: 0.95; }
+}
+@keyframes flameDanceB {
+  0%   { transform: scaleY(1.06) skewX(2.5deg); opacity: 0.65; }
+  100% { transform: scaleY(0.88) skewX(-3deg); opacity: 0.9; }
+}
+
+.ember-dot {
+  animation: emberRise 2.8s ease-out infinite;
+}
+.ember-dot.d2 { animation-delay: 0.9s; animation-duration: 2.3s; }
+.ember-dot.d3 { animation-delay: 1.7s; animation-duration: 3.1s; }
+
+@keyframes emberRise {
+  0%   { transform: translate(0, 0) scale(1); opacity: 0; }
+  20%  { opacity: 0.95; }
+  75%  { opacity: 0.65; }
+  100% { transform: translate(10px, -72px) scale(0.3); opacity: 0; }
+}
+
+/* Animated Falling Snow INSIDE the Winter Window Panes */
+.win-snow {
+  animation: windowSnowFall 4.8s linear infinite;
+}
+.win-snow.s2 { animation-duration: 6.2s; animation-delay: -2.1s; }
+.win-snow.s3 { animation-duration: 5.4s; animation-delay: -3.5s; }
+.win-snow.s4 { animation-duration: 7.0s; animation-delay: -1.1s; }
+
+@keyframes windowSnowFall {
+  0%   { transform: translate(0px, -18px); opacity: 0; }
+  12%  { opacity: 0.9; }
+  88%  { opacity: 0.85; }
+  100% { transform: translate(-18px, 370px); opacity: 0; }
+}
+
+/* Drifting Warm Dust Motes inside the Room */
+.room-mote {
+  animation: roomMoteFloat 7.5s ease-in-out infinite alternate;
+}
+.room-mote.m2 { animation-duration: 9.2s; animation-delay: -2.5s; }
+.room-mote.m3 { animation-duration: 6.4s; animation-delay: -4.2s; }
+
+@keyframes roomMoteFloat {
+  0%   { transform: translate(0px, 0px); opacity: 0.25; }
+  50%  { opacity: 0.85; }
+  100% { transform: translate(24px, -22px); opacity: 0.35; }
+}
+
+/* Interactive Ink-Burst Click Ring in Room */
+.room-click-burst {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  margin-top: -32px;
+  border: 3px dashed #ffe68f;
+  border-radius: 50%;
+  box-shadow: 0 0 18px rgba(255, 224, 130, 0.85);
+  pointer-events: none;
+  z-index: 30;
+  animation: inkBurst 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes inkBurst {
+  0%   { transform: scale(0.35) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.65) rotate(42deg); opacity: 0; }
+}
+
+/* ==================== 5. MEMORY COLLECTION FLIGHT & STAGGERED INVENTORY ==================== */
+.memory-fly-orb {
+  position: fixed;
+  z-index: 860;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  margin-top: -29px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 35%, #fffdf5, var(--gold-bright));
+  border: 2.5px solid var(--ink-dark);
+  border-radius: 50%;
+  box-shadow: 0 0 26px rgba(245, 204, 114, 0.9), 0 8px 20px rgba(44, 30, 36, 0.32);
+  pointer-events: none;
+  transition: left 0.82s cubic-bezier(0.34, 1.25, 0.64, 1),
+              top 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.82s ease,
+              opacity 0.25s ease 0.62s;
+}
+
+.bag-collect-bounce {
+  animation: bagBounce 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes bagBounce {
+  0%   { transform: scale(1); }
+  25%  { transform: scale(1.22) rotate(-6deg); background: var(--gold-bright); }
+  55%  { transform: scale(0.94) rotate(4deg); }
+  80%  { transform: scale(1.06) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.inv-item {
+  animation: invItemPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0) * 55ms) both;
+}
+
+@keyframes invItemPop {
+  from { opacity: 0; transform: translateY(12px) scale(0.92); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ==================== 6. PUZZLE 1 FLOATING NOTES & FEEDBACK ==================== */
+.floating-music-note {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  text-shadow: 0 2px 6px rgba(44, 30, 36, 0.7);
+  pointer-events: none;
+  z-index: 12;
+  animation: noteDriftUp 1.8s ease-out forwards;
+}
+
+@keyframes noteDriftUp {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.6) rotate(-10deg); }
+  20%  { opacity: 1; transform: translate(-6px, -18px) scale(1.1) rotate(8deg); }
+  100% { opacity: 0; transform: translate(14px, -78px) scale(0.85) rotate(-12deg); }
+}
+
+.card-celebrate {
+  animation: cardCelebrate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes cardCelebrate {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.05) rotate(-1deg); }
+  65%  { transform: scale(0.98) rotate(0.6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+.card-shake {
+  animation: cardShake 0.44s ease-in-out;
+}
+@keyframes cardShake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-7px) rotate(-0.8deg); }
+  50% { transform: translateX(7px) rotate(0.8deg); }
+  78% { transform: translateX(-4px); }
+}
+
+/* ==================== 7. SPECIAL CINEMATIC: FINAL GIFT OPENING ==================== */
+#final-gift-cinematic {
+  position: fixed;
+  inset: 0;
+  z-index: 840;
+  background: radial-gradient(circle at 50% 48%, #2d1e2f 0%, #0d0a14 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+  overflow: hidden;
+  animation: modalFade 0.4s ease;
+}
+
+.gift-cine-stage {
+  position: relative;
+  width: min(88vw, 380px);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gift-cine-rays {
+  position: absolute;
+  inset: -40%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 228, 148, 0.28) 0deg 14deg,
+    transparent 14deg 30deg
+  );
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.8s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+#final-gift-cinematic.phase-open .gift-cine-rays {
+  opacity: 1;
+  transform: scale(1.25) rotate(28deg);
+}
+
+.gift-cine-svg {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55));
+}
+
+/* Step 1: Padlock pops open & drops */
+#cine-padlock {
+  transform-origin: 150px 185px;
+  transition: transform 0.65s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.5s ease;
+}
+#final-gift-cinematic.phase-unlock #cine-padlock,
+#final-gift-cinematic.phase-open #cine-padlock {
+  transform: translate(26px, 95px) rotate(38deg) scale(0.7);
+  opacity: 0;
+}
+
+/* Step 2: Ribbon bow unties outward */
+#cine-bow-left {
+  transform-origin: 150px 110px;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+#cine-bow-right {
+  transform-origin: 150px 110px;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+#final-gift-cinematic.phase-open #cine-bow-left {
+  transform: translate(-62px, -36px) rotate(-32deg);
+  opacity: 0;
+}
+#final-gift-cinematic.phase-open #cine-bow-right {
+  transform: translate(62px, -36px) rotate(32deg);
+  opacity: 0;
+}
+
+/* Step 3: Box squash anticipation -> Lid lifts off */
+#cine-box-body {
+  transform-origin: 150px 235px;
+}
+#final-gift-cinematic.phase-unlock #cine-box-body {
+  animation: giftAnticipate 0.45s ease-in-out;
+}
+@keyframes giftAnticipate {
+  0%, 100% { transform: scaleX(1) scaleY(1); }
+  50% { transform: scaleX(1.08) scaleY(0.91); }
+}
+
+#cine-lid {
+  transform-origin: 150px 125px;
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease 0.35s;
+}
+#final-gift-cinematic.phase-open #cine-lid {
+  transform: translate(38px, -118px) rotate(22deg);
+  opacity: 0;
+}
+
+/* Step 4: Glowing Letter Rises Out of the Gift Box */
+#cine-rising-letter {
+  transform-origin: 150px 175px;
+  transform: translateY(34px) scale(0.55);
+  opacity: 0;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 0.7s ease 0.2s;
+}
+#final-gift-cinematic.phase-open #cine-rising-letter {
+  transform: translateY(-48px) scale(1.12) rotate(-3deg);
+  opacity: 1;
+}
+
+.gift-cine-caption {
+  position: relative;
+  z-index: 6;
+  font-family: var(--font-hand);
+  font-size: clamp(19px, 3vw, 24px);
+  font-weight: 700;
+  color: #fff6de;
+  text-align: center;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.6);
+  min-height: 32px;
+}
+
+/* ==================== 8. FINAL LETTER SEQUENTIAL PARAGRAPH REVEAL ==================== */
+.letter-para {
+  margin-bottom: 14px;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: letterParaReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--p, 0) * 180ms) forwards;
+}
+.letter-para:last-child {
+  margin-bottom: 0;
+}
+
+@keyframes letterParaReveal {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==================== 9. OPENING LANDING ENVELOPE BLOOM ==================== */
+.envelope-hero.opening-bloom {
+  animation: envelopeBloom 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+@keyframes envelopeBloom {
+  0%   { transform: scale(1) rotate(0deg); filter: brightness(1); }
+  45%  { transform: scale(1.09) translateY(-8px) rotate(-2deg); filter: brightness(1.15); }
+  100% { transform: scale(1.16) translateY(-16px) rotate(1deg); filter: brightness(1.3); opacity: 0.25; }
+}
+
+/* ==================== 10. PREFERS-REDUCED-MOTION SUPPORT ==================== */
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  #ambient-light-veil,
+  .landing-card,
+  .room-viewport.room-camera-reveal #room-bg-img,
+  .room-viewport.room-camera-reveal #christmasRoomSvg {
+    animation: none !important;
+    transform: none !important;
+  }
+  .letter-para {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* Preserve core Undertale Pixel Art cutscene emblem bobbing & ready-arrow blink */
+  #screen-cutscene .cutscene-emblem,
+  #screen-cutscene .cutscene-emblem.ut-emblem-active {
+    animation: pixelBob 1.2s steps(2, end) infinite !important;
+  }
+  #screen-cutscene .undertale-next-arrow.ready {
+    animation: blinkArrow 0.7s steps(2, start) infinite !important;
+  }
+}
