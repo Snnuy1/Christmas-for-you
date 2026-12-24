@@ -1,0 +1,625 @@
+/* =========================================================================
+   WORLD.CSS – Giao diện Phase 3 Map Reveal, Phase 4 Khu Phố Tuyết (Top-Down)
+   & Phase 5 Khu Vườn Giáng Sinh Tĩnh Lặng (OMORI Hand-Drawn Storybook UI)
+   ========================================================================= */
+
+/* Background backdrops for new scenes */
+body[data-scene="world"]::before {
+  background-image: linear-gradient(180deg, rgba(12, 18, 36, 0.72), rgba(18, 22, 42, 0.80)),
+    url("../assets/world/snow_ground_night.jpg");
+  background-size: cover;
+  filter: blur(8px) brightness(0.68);
+}
+
+body[data-scene="garden"]::before {
+  background-image: linear-gradient(180deg, rgba(20, 25, 48, 0.65), rgba(34, 24, 34, 0.72)),
+    url("../assets/garden/garden_ground.jpg");
+  background-size: cover;
+  filter: blur(9px) brightness(0.62);
+}
+
+/* Compact 5-Phase HUD pills */
+.hud-progress {
+  gap: 5px;
+}
+.hud-progress .prog-step {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+/* Shared Top-Down World / Garden Shell */
+.world-shell {
+  width: 100%;
+  max-width: 1080px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.world-stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2.5px solid var(--ink-dark, #2c1e24);
+  box-shadow: 0 8px 0 rgba(44, 30, 36, 0.16), 0 18px 34px rgba(18, 16, 28, 0.32);
+  background: #23283d;
+}
+
+.world-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Floating top-left controls hint pill inside world viewport */
+.world-controls-chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(253, 248, 238, 0.92);
+  border: 2px solid #2c1e24;
+  font-family: var(--font-hand, "Mali", cursive);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2c1e24;
+  box-shadow: 0 3px 0 rgba(44, 30, 36, 0.18);
+  z-index: 5;
+}
+
+.world-controls-chip .soul-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e62436;
+  box-shadow: 0 0 8px rgba(230, 36, 54, 0.75);
+  display: inline-block;
+}
+
+/* Mobile / On-Screen Touch D-Pad + Interact Bar */
+.world-touch-bar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 38px);
+  grid-template-rows: repeat(3, 38px);
+  gap: 3px;
+  pointer-events: auto;
+  opacity: 0.88;
+}
+
+.touch-dpad button {
+  border-radius: 10px;
+  border: 2px solid #2c1e24;
+  background: rgba(253, 248, 238, 0.88);
+  color: #2c1e24;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  box-shadow: 0 2px 0 rgba(44, 30, 36, 0.28);
+  transition: transform 0.08s ease, background 0.12s ease;
+}
+
+.touch-dpad button.pressed,
+.touch-dpad button:active {
+  transform: translateY(2px);
+  background: #f5cc72;
+}
+
+.touch-dpad .dpad-up    { grid-column: 2; grid-row: 1; }
+.touch-dpad .dpad-left  { grid-column: 1; grid-row: 2; }
+.touch-dpad .dpad-right { grid-column: 3; grid-row: 2; }
+.touch-dpad .dpad-down  { grid-column: 2; grid-row: 3; }
+
+.world-touch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.btn-world-act {
+  padding: 9px 15px;
+  border-radius: 12px;
+  border: 2px solid #2c1e24;
+  background: #c4454f;
+  color: #fffdf8;
+  font-family: var(--font-hand, "Mali", cursive);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(44, 30, 36, 0.35);
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn-world-act:disabled {
+  background: rgba(253, 248, 238, 0.82);
+  color: #6a5652;
+  opacity: 0.78;
+  cursor: default;
+}
+
+.btn-world-map {
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 2px solid #2c1e24;
+  background: rgba(253, 248, 238, 0.94);
+  color: #2c1e24;
+  font-family: var(--font-hand, "Mali", cursive);
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(44, 30, 36, 0.25);
+}
+
+.btn-world-map:hover {
+  background: #faeed7;
+}
+
+/* Phase 3 Gift Map Reveal Modal */
+.map-reveal-scroll {
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid #2c1e24;
+  box-shadow: 0 6px 0 rgba(44, 30, 36, 0.14);
+  margin: 10px 0 14px;
+  transform: scaleY(0.82);
+  opacity: 0.7;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+.map-reveal-scroll.unfolded {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.map-reveal-scroll img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.soul-charm-callout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #fff5f3;
+  border: 2px dashed rgba(196, 69, 79, 0.52);
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.soul-heart-pulse {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  animation: soulPulseGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes soulPulseGlow {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(230, 36, 54, 0.45)); }
+  50% { transform: scale(1.14); filter: drop-shadow(0 0 12px rgba(230, 36, 54, 0.85)); }
+}
+
+/* House B Environmental Observation Modal */
+.observe-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+
+.observe-card {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid #2c1e24;
+  background: #fdf8ef;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.observe-card:hover {
+  transform: translateY(-2px);
+  background: #fff4df;
+}
+
+.observe-card.inspected {
+  background: #edf7f1;
+  border-color: #3d7258;
+}
+
+.observe-card .obs-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-hand, "Mali", cursive);
+  font-weight: 700;
+  font-size: 15.5px;
+  color: #2c1e24;
+  margin-bottom: 4px;
+}
+
+.observe-card .obs-ok {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: #2f6b4f;
+}
+
+.observe-card .obs-new {
+  margin-left: auto;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #f5cc72;
+  color: #2c1e24;
+}
+
+.observe-card .obs-body {
+  font-size: 13.8px;
+  line-height: 1.55;
+  color: #4a3a3e;
+}
+
+/* Phase 4 Neighborhood Map & Route Notes Modal */
+.p4-map-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.p4-map-parchment {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #2c1e24;
+}
+
+.p4-map-parchment img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.p4-gate-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f4ece0;
+  border: 2px solid rgba(44, 30, 36, 0.32);
+  font-size: 13.5px;
+  margin-top: 10px;
+}
+
+.p4-gate-banner.unlocked {
+  background: #fdf2cf;
+  border-color: #c9942a;
+  color: #5e3b09;
+}
+
+.route-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.route-note-item {
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1.8px solid rgba(44, 30, 36, 0.25);
+  background: #fdf8ef;
+}
+
+.route-note-item.done {
+  background: #ecf7f0;
+  border-color: #3d7258;
+}
+
+.route-note-item.optional {
+  border-style: dashed;
+}
+
+.route-note-head {
+  font-family: var(--font-hand, "Mali", cursive);
+  font-weight: 700;
+  font-size: 14px;
+  color: #2c1e24;
+  margin-bottom: 3px;
+}
+
+.route-note-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #554549;
+}
+
+@media (max-width: 820px) {
+  .p4-map-layout {
+    grid-template-columns: 1fr;
+  }
+  .hud-progress .prog-step .step-label {
+    display: none;
+  }
+  .world-controls-chip {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+}
+
+/* ==================== PHASE 4 EXPLORABLE SOUL HOUSE INTERIOR SCENE ==================== */
+.p4-interior-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: #171522;
+  animation: interiorFadeIn 0.34s ease;
+}
+
+.p4-interior-overlay.hidden {
+  display: none !important;
+}
+
+@keyframes interiorFadeIn {
+  from { opacity: 0; transform: scale(1.02); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.p4-int-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px;
+  background: rgba(24, 20, 34, 0.94);
+  border-bottom: 2px solid #3a2d36;
+  color: #fdf7eb;
+}
+
+.p4-int-top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.p4-int-trait-badge {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-family: var(--font-hand, "Mali", cursive);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1c1518;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+.p4-int-title {
+  font-family: var(--font-hand, "Mali", cursive);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #fff6e5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.p4-int-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.int-artwork-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1826;
+}
+
+.int-svg-room-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #171522;
+}
+
+.int-room-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.int-curtain-sway-l {
+  animation: intCurtainSwayL 5.2s ease-in-out infinite;
+}
+
+.int-curtain-sway-r {
+  animation: intCurtainSwayR 5.6s ease-in-out infinite;
+}
+
+@keyframes intCurtainSwayL {
+  0%, 100% { transform: skewX(0deg); }
+  50%      { transform: skewX(1.1deg); }
+}
+
+@keyframes intCurtainSwayR {
+  0%, 100% { transform: skewX(0deg); }
+  50%      { transform: skewX(-1.1deg); }
+}
+
+.int-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.int-layer {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgba(14, 12, 22, 0.35));
+}
+
+.int-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, var(--soul-accent, rgba(255,220,140,0.16)) 0%, rgba(14, 16, 28, 0.42) 95%);
+}
+
+.int-clock-widget {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(12, 14, 24, 0.42));
+}
+
+.int-unit {
+  position: absolute;
+  pointer-events: none;
+}
+
+.int-unit-part {
+  position: absolute;
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.int-floor-oval-shadow {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(24, 16, 20, 0.56) 0%, rgba(24, 16, 20, 0) 72%);
+  pointer-events: none;
+}
+
+.int-flame-pulse {
+  transform-origin: center bottom;
+  animation: intFlameDance 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes intFlameDance {
+  0%   { transform: scale(0.97, 0.96); }
+  100% { transform: scale(1.04, 1.07); }
+}
+
+.chime-ring {
+  transform-origin: 90px 96px;
+  animation: clockChimeExpand 1.15s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes clockChimeExpand {
+  0%   { opacity: 0.85; transform: scale(0.92); }
+  100% { opacity: 0; transform: scale(1.85); }
+}
+
+.int-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 2px solid #2c1e24;
+  background: rgba(253, 248, 238, 0.94);
+  color: #2c1e24;
+  font-family: var(--font-hand, "Mali", cursive);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(14, 12, 24, 0.42);
+  transition: transform 0.14s ease, background 0.15s ease;
+  z-index: 5;
+}
+
+.int-hotspot:hover {
+  transform: translate(-50%, -54%) scale(1.05);
+  background: #fff4d8;
+}
+
+.int-hotspot .int-hs-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e5a93c;
+  flex-shrink: 0;
+}
+
+.int-hotspot.pulse .int-hs-dot {
+  background: #e63946;
+  box-shadow: 0 0 0 4px rgba(230, 57, 70, 0.28);
+  animation: hsPulseDot 1.4s ease-in-out infinite;
+}
+
+.int-hotspot.done {
+  background: rgba(235, 248, 240, 0.94);
+  border-color: #3d7258;
+  color: #214d38;
+}
+
+.int-hotspot.done .int-hs-dot {
+  background: #46b878;
+}
+
+@keyframes hsPulseDot {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.35); }
+}
+
+.p4-int-dialog {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: rgba(253, 248, 238, 0.97);
+  border-top: 2.5px solid #2c1e24;
+  color: #2c1e24;
+}
+
+.p4-int-speaker {
+  font-family: var(--font-hand, "Mali", cursive);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--crimson-deep, #992632);
+  margin-bottom: 2px;
+}
+
+.p4-int-message {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #3a2d32;
+}
+
